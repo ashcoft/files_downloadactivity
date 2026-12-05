@@ -141,7 +141,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         if: steps.check_phpunit.outcome == 'success'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: apps/${{ env.APP_NAME }}/coverage.xml

@@ -63,6 +63,12 @@ jobs:
     needs: [changes, matrix]
     if: needs.changes.outputs.src != 'false'
 
+    permissions:
+      contents: read
+      # Codecov authenticates with an OIDC token scoped to this repository,
+      # so no repository token is handed to the action.
+      id-token: write
+
     strategy:
       matrix:
         php-versions: ${{ fromJson(needs.matrix.outputs.php-version) }}
@@ -143,14 +149,15 @@ jobs:
         if: steps.check_phpunit.outcome == 'success'
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          # The uploader takes the repository from the working directory's git
-          # remote and lists files with `git ls-files`. The app is a nested
-          # checkout inside the server tree, so running it from there is what
-          # makes the app's paths resolvable - from the workspace root the
-          # report went to whichever repository the token belonged to.
+          # OIDC, not CODECOV_TOKEN: the token stored for this repository belongs
+          # to a different one, so uploads were accepted there instead. The OIDC
+          # token is scoped to this repository, and nothing secret reaches the
+          # action.
+          use_oidc: true
+          # The uploader lists files with `git ls-files`. The app is a nested
+          # checkout inside the server tree, so it has to run from there for the
+          # app's paths to resolve.
           working-directory: apps/${{ env.APP_NAME }}
-          slug: ${{ github.repository }}
           files: coverage.xml
           fail_ci_if_error: false
 

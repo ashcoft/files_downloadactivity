@@ -63,6 +63,12 @@ jobs:
     needs: [changes, matrix]
     if: needs.changes.outputs.src != 'false'
 
+    permissions:
+      contents: read
+      # Codecov authenticates with an OIDC token scoped to this repository,
+      # so no repository token is handed to the action.
+      id-token: write
+
     strategy:
       matrix:
         php-versions: ${{ fromJson(needs.matrix.outputs.php-version) }}
@@ -97,7 +103,7 @@ jobs:
           php-version: ${{ matrix.php-versions }}
           # https://docs.nextcloud.com/server/stable/admin_manual/installation/source_installation.html#prerequisites-for-manual-installation
           extensions: bz2, ctype, curl, dom, fileinfo, gd, iconv, intl, json, libxml, mbstring, openssl, pcntl, posix, session, simplexml, xmlreader, xmlwriter, zip, zlib, sqlite, pdo_sqlite
-          coverage: none
+          coverage: xdebug
           ini-file: development
           # Temporary workaround for missing pcntl_* in PHP 8.3
           ini-values: disable_functions=
@@ -137,7 +143,23 @@ jobs:
         # Only run if phpunit config file exists
         if: steps.check_phpunit.outcome == 'success'
         working-directory: apps/${{ env.APP_NAME }}
-        run: composer run test:unit
+        run: composer run test:unit -- --coverage-clover coverage.xml
+
+      - name: Upload coverage to Codecov
+        if: steps.check_phpunit.outcome == 'success'
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        with:
+          # OIDC, not CODECOV_TOKEN: the token stored for this repository belongs
+          # to a different one, so uploads were accepted there instead. The OIDC
+          # token is scoped to this repository, and nothing secret reaches the
+          # action.
+          use_oidc: true
+          # The uploader lists files with `git ls-files`. The app is a nested
+          # checkout inside the server tree, so it has to run from there for the
+          # app's paths to resolve.
+          working-directory: apps/${{ env.APP_NAME }}
+          files: coverage.xml
+          fail_ci_if_error: false
 
       - name: Check PHPUnit integration script is defined
         id: check_integration

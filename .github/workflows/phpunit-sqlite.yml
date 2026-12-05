@@ -144,7 +144,14 @@ jobs:
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: apps/${{ env.APP_NAME }}/coverage.xml
+          # The uploader takes the repository from the working directory's git
+          # remote and lists files with `git ls-files`. The app is a nested
+          # checkout inside the server tree, so running it from there is what
+          # makes the app's paths resolvable - from the workspace root the
+          # report went to whichever repository the token belonged to.
+          working-directory: apps/${{ env.APP_NAME }}
+          slug: ${{ github.repository }}
+          files: coverage.xml
           fail_ci_if_error: false
 
       - name: Check PHPUnit integration script is defined

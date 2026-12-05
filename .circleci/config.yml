@@ -1,0 +1,28 @@
+# GitHub Actions is this project's CI: the PHP matrix, psalm/phpstan, the
+# frontend build and the e2e suite all live in .github/workflows.
+#
+# CircleCI is connected to the repository as well, so its status check runs on
+# every pull request. Without a config it fails with "No configuration was
+# found", which turns every PR red for a reason unrelated to the change. This
+# job keeps that check honest and cheap: composer.json must agree with
+# composer.lock, which nothing else in the repository verifies.
+#
+# SPDX-FileCopyrightText: 2026 ashcoft
+# SPDX-License-Identifier: MIT
+
+version: 2.1
+
+jobs:
+  composer-validate:
+    docker:
+      - image: cimg/php:8.4
+    steps:
+      - checkout
+      - run:
+          name: composer.json and composer.lock agree
+          command: composer validate --no-check-publish
+
+workflows:
+  ci:
+    jobs:
+      - composer-validate

@@ -1,3 +1,8 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Dony Wibowo
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Security Policy
 
 ## Supported Versions

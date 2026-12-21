@@ -1,0 +1,17 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+
+# This project is licensed AGPL-3.0-or-later (see LICENSE, LICENSES/AGPL-3.0-or-later.txt
+# and REUSE.toml), so AGPL-3.0-or-later dependencies are licence-compatible and require
+# no relicensing or removal. The ignores below record that decision so the findings do not
+# resurface on every scan. Re-check when the expiry passes.
+ignore:
+  snyk:lic:composer:nextcloud/ocp:AGPL-3.0-or-later:
+    - '*':
+        reason: >-
+          nextcloud/ocp is the Nextcloud OCP stub package. It is declared in
+          require-dev and resolves into composer.lock "packages-dev" only; it
+          contains interface/class stubs for psalm and PHPStan, ships no runtime
+          code and is not part of the published app tarball. The project itself
+          is AGPL-3.0-or-later, so the licence is compatible either way.
+        expires: 2027-12-31
